@@ -1,3 +1,19 @@
+// Catppuccin Macchiato fastfetch config - shared by ~/projects/dotfiles on
+// petit-bain (macOS), bercy-arena (Ubuntu) and le-klub (Debian).
+//
+// Colour roles follow the Catppuccin style guide:
+//   frame    surface2  structural, recedes
+//   labels   overlay2  "subtle labels"
+//   values   text      "body copy", re-tinted per row
+//   accents  blue/mauve/teal for section identity, green/yellow for state
+//
+// Two constraints worth remembering before editing:
+//  1. {#N} is a RAW SGR parameter, not a palette index. {#4} is underline and
+//     {#6} is blink; use {##RRGGBB} or ANSI 30-37/90-97 for colour.
+//  2. No Nerd Font is installed on either Linux host, so every glyph here is
+//     box-drawing or geometric. Icons would render as tofu there.
+//  3. fleet.fish caps panes at 109 visible columns; keep values short.
+
 {
   "logo": {
     "source": "auto",
@@ -34,47 +50,47 @@
   "modules": [
     {
       "type": "title",
-      "format": "{##5b6078}\u256d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 {##b7bdf8}{host-name}"
+      "format": "{##5b6078}╭────────────── {##b7bdf8}{host-name}"
     },
     {
       "type": "custom",
-      "format": "{##5b6078}\u2502 {##7dc4e4}\u258e {##7dc4e4}System"
+      "format": "{##5b6078}│ {##7dc4e4}▎ {##7dc4e4}System"
     },
     {
       "type": "os",
-      "key": "{##5b6078}\u2502  {##939ab7}os       ",
+      "key": "{##5b6078}│  {##939ab7}os       ",
       "keyColor": null,
       "outputColor": "#91d7e3"
     },
     {
       "type": "host",
-      "key": "{##5b6078}\u2502  {##939ab7}model    ",
+      "key": "{##5b6078}│  {##939ab7}model    ",
       "keyColor": null,
       "outputColor": "#91d7e3",
       "format": "{name}"
     },
     {
       "type": "kernel",
-      "key": "{##5b6078}\u2502  {##939ab7}kernel   ",
+      "key": "{##5b6078}│  {##939ab7}kernel   ",
       "keyColor": null,
       "outputColor": "#91d7e3"
     },
     {
       "type": "uptime",
-      "key": "{##5b6078}\u2502  {##939ab7}uptime   ",
+      "key": "{##5b6078}│  {##939ab7}uptime   ",
       "keyColor": null,
       "outputColor": "#a6da95"
     },
     {
       "type": "packages",
-      "key": "{##5b6078}\u2502  {##939ab7}packages ",
+      "key": "{##5b6078}│  {##939ab7}packages ",
       "keyColor": null,
       "outputColor": "#a6da95",
       "format": "{all}"
     },
     {
       "type": "command",
-      "key": "{##5b6078}\u2502  {##939ab7}locale   ",
+      "key": "{##5b6078}│  {##939ab7}locale   ",
       "keyColor": null,
       "outputColor": "#f5a97f",
       "text": "defaults read -g AppleLocale 2>/dev/null | tr _ -",
@@ -84,89 +100,89 @@
     },
     {
       "type": "localip",
-      "key": "{##5b6078}\u2502  {##939ab7}ip       ",
+      "key": "{##5b6078}│  {##939ab7}ip       ",
       "keyColor": null,
       "outputColor": "#7dc4e4"
     },
     {
       "type": "custom",
-      "format": "{##5b6078}\u2502"
+      "format": "{##5b6078}│"
     },
     {
       "type": "custom",
-      "format": "{##5b6078}\u2502 {##c6a0f6}\u258e {##c6a0f6}Desktop"
+      "format": "{##5b6078}│ {##c6a0f6}▎ {##c6a0f6}Desktop"
     },
     {
       "type": "wm",
-      "key": "{##5b6078}\u2502  {##939ab7}wm       ",
+      "key": "{##5b6078}│  {##939ab7}wm       ",
       "keyColor": null,
       "outputColor": "#c6a0f6",
       "format": "{version}"
     },
     {
       "type": "wmtheme",
-      "key": "{##5b6078}\u2502  {##939ab7}theme    ",
+      "key": "{##5b6078}│  {##939ab7}theme    ",
       "keyColor": null,
       "outputColor": "#f5bde6"
     },
     {
       "type": "terminal",
-      "key": "{##5b6078}\u2502  {##939ab7}terminal ",
+      "key": "{##5b6078}│  {##939ab7}terminal ",
       "keyColor": null,
       "outputColor": "#c6a0f6"
     },
     {
       "type": "terminalfont",
-      "key": "{##5b6078}\u2502  {##939ab7}font     ",
+      "key": "{##5b6078}│  {##939ab7}font     ",
       "keyColor": null,
       "outputColor": "#b7bdf8"
     },
     {
       "type": "custom",
-      "format": "{##5b6078}\u2502"
+      "format": "{##5b6078}│"
     },
     {
       "type": "custom",
-      "format": "{##5b6078}\u2502 {##8bd5ca}\u258e {##8bd5ca}Hardware"
+      "format": "{##5b6078}│ {##8bd5ca}▎ {##8bd5ca}Hardware"
     },
     {
       "type": "cpu",
-      "key": "{##5b6078}\u2502  {##939ab7}cpu      ",
+      "key": "{##5b6078}│  {##939ab7}cpu      ",
       "keyColor": null,
       "outputColor": "#8bd5ca"
     },
     {
       "type": "gpu",
-      "key": "{##5b6078}\u2502  {##939ab7}gpu      ",
+      "key": "{##5b6078}│  {##939ab7}gpu      ",
       "keyColor": null,
       "outputColor": "#8bd5ca",
       "format": "{name}"
     },
     {
       "type": "memory",
-      "key": "{##5b6078}\u2502  {##939ab7}memory   ",
+      "key": "{##5b6078}│  {##939ab7}memory   ",
       "keyColor": null,
       "outputColor": "#f5a97f"
     },
     {
       "type": "disk",
-      "key": "{##5b6078}\u2502  {##939ab7}disk     ",
+      "key": "{##5b6078}│  {##939ab7}disk     ",
       "keyColor": null,
       "outputColor": "#eed49f",
       "folders": "/"
     },
     {
       "type": "custom",
-      "format": "{##5b6078}\u2502"
+      "format": "{##5b6078}│"
     },
     {
       "type": "colors",
-      "key": "{##5b6078}\u2502",
+      "key": "{##5b6078}│",
       "symbol": "circle"
     },
     {
       "type": "custom",
-      "format": "{##5b6078}\u2570\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256f"
+      "format": "{##5b6078}╰───────────────────────────────╯"
     }
   ]
 }
