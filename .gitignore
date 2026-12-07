@@ -3,3 +3,7 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Local backups of tracked configs must never be committed.
+*.bak
+*.bak.*

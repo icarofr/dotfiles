@@ -26,7 +26,7 @@
     // Title
     {
       "type": "title",
-      "format": "{#94}╭───────────── {#}{user-name-colored}"
+      "format": "{#94}╭───────────── {#96}{host-name}"
     },
     // System
     {
