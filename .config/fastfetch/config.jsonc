@@ -3,12 +3,12 @@
   "logo": {
     "source": "auto",
     "color": {
-      "1": "4",
-      "2": "6",
-      "3": "2",
-      "4": "3",
-      "5": "4",
-      "6": "4"
+      "1": "94",
+      "2": "96",
+      "3": "10",
+      "4": "11",
+      "5": "14",
+      "6": "94"
     },
     "padding": {
       "top": 2,
@@ -26,22 +26,22 @@
     // Title
     {
       "type": "title",
-      "format": "{#4}╭───────────── {#6}{host-name}"
+      "format": "{#94}╭───────────── {#96}{host-name}"
     },
     // System
     {
       "type": "custom",
-      "format": "{#4}│ {#6}System"
+      "format": "{#94}│ {#96}System"
     },
     {
       "type": "os",
-      "key": "{#4}│  {#4}» OS",
-      "keyColor": "4"
+      "key": "{#94}│  {#14}» OS",
+      "keyColor": "14"
     },
     {
       "type": "host",
-      "key": "{#4}│  {#4}» Model",
-      "keyColor": "4",
+      "key": "{#94}│  {#14}» Model",
+      "keyColor": "14",
       "format": "{name}",
       "condition": {
         "system": "macOS"
@@ -49,8 +49,8 @@
     },
     {
       "type": "board",
-      "key": "{#4}│  {#4}» Model",
-      "keyColor": "4",
+      "key": "{#94}│  {#14}» Model",
+      "keyColor": "14",
       "format": "{name} ({version})",
       "condition": {
         "!system": "macOS"
@@ -58,24 +58,24 @@
     },
     {
       "type": "kernel",
-      "key": "{#4}│  {#4}» Kernel",
-      "keyColor": "4"
+      "key": "{#94}│  {#14}» Kernel",
+      "keyColor": "14"
     },
     {
       "type": "uptime",
-      "key": "{#4}│  {#4}» Uptime",
-      "keyColor": "4"
+      "key": "{#94}│  {#14}» Uptime",
+      "keyColor": "14"
     },
     {
       "type": "packages",
-      "key": "{#4}│  {#4}» Packages",
-      "keyColor": "4",
+      "key": "{#94}│  {#14}» Packages",
+      "keyColor": "14",
       "format": "{all}"
     },
     {
       "type": "command",
-      "key": "{#4}│  {#4}» Locale",
-      "keyColor": "4",
+      "key": "{#94}│  {#14}» Locale",
+      "keyColor": "14",
       "text": "awk -F= '/^(LANG|LC_TIME)=/{gsub(/\"/,\"\",$2);gsub(/\\.UTF-8/,\"\",$2);if(!s)s=$2;else if(s!=$2)s=s\", \"$2}END{print s}' /etc/default/locale",
       "condition": {
         "system": "Linux"
@@ -83,8 +83,8 @@
     },
     {
       "type": "command",
-      "key": "{#4}│  {#4}» Locale",
-      "keyColor": "4",
+      "key": "{#94}│  {#14}» Locale",
+      "keyColor": "14",
       "text": "defaults read -g AppleLocale 2>/dev/null | tr '_' '-'",
       "condition": {
         "!system": "Linux"
@@ -92,43 +92,43 @@
     },
     {
       "type": "localip",
-      "key": "{#4}│  {#4}» Local IP",
-      "keyColor": "4"
+      "key": "{#94}│  {#14}» Local IP",
+      "keyColor": "14"
     },
     {
       "type": "command",
-      "key": "{#4}│  {#4}» Date",
-      "keyColor": "4",
+      "key": "{#94}│  {#14}» Date",
+      "keyColor": "14",
       "text": "date -u '+%a %d.%b %Y, %H:%M:%S UTC'"
     },
     {
       "type": "custom",
-      "format": "{#4}│"
+      "format": "{#94}│"
     },
     // Desktop
     {
       "type": "custom",
-      "format": "{#4}│ {#6}Desktop"
+      "format": "{#94}│ {#96}Desktop"
     },
     {
       "type": "de",
-      "key": "{#4}│  {#3}» DE",
-      "keyColor": "3"
+      "key": "{#94}│  {#11}» DE",
+      "keyColor": "11"
     },
     {
       "type": "wm",
-      "key": "{#4}│  {#3}» WM",
-      "keyColor": "3"
+      "key": "{#94}│  {#11}» WM",
+      "keyColor": "11"
     },
     {
       "type": "wmtheme",
-      "key": "{#4}│  {#3}» Theme",
-      "keyColor": "3"
+      "key": "{#94}│  {#11}» Theme",
+      "keyColor": "11"
     },
     {
       "type": "display",
-      "key": "{#4}│  {#3}» Resolution",
-      "keyColor": "3",
+      "key": "{#94}│  {#11}» Resolution",
+      "keyColor": "11",
       // The Amlogic box's analogue composite output always reports a fake
       // 720x576 PAL mode with status=unknown, so the module is a lie there.
       // fastfetch 2.72's `host` condition matches loosely (it fires on every
@@ -140,71 +140,71 @@
     },
     {
       "type": "shell",
-      "key": "{#4}│  {#3}» Shell",
-      "keyColor": "3"
+      "key": "{#94}│  {#11}» Shell",
+      "keyColor": "11"
     },
     {
       "type": "terminal",
-      "key": "{#4}│  {#3}» Terminal",
-      "keyColor": "3"
+      "key": "{#94}│  {#11}» Terminal",
+      "keyColor": "11"
     },
     {
       "type": "terminalfont",
-      "key": "{#4}│  {#3}» Font",
-      "keyColor": "3"
+      "key": "{#94}│  {#11}» Font",
+      "keyColor": "11"
     },
     {
       "type": "custom",
-      "format": "{#4}│"
+      "format": "{#94}│"
     },
     // Hardware
     {
       "type": "custom",
-      "format": "{#4}│ {#6}Hardware"
+      "format": "{#94}│ {#96}Hardware"
     },
     {
       "type": "cpu",
-      "key": "{#4}│  {#2}» CPU",
-      "keyColor": "2"
+      "key": "{#94}│  {#10}» CPU",
+      "keyColor": "10"
     },
     {
       "type": "gpu",
-      "key": "{#4}│  {#2}» GPU",
-      "keyColor": "2"
+      "key": "{#94}│  {#10}» GPU",
+      "keyColor": "10"
     },
     {
       "type": "memory",
-      "key": "{#4}│  {#2}» Memory",
-      "keyColor": "2"
+      "key": "{#94}│  {#10}» Memory",
+      "keyColor": "10"
     },
     {
       "type": "disk",
-      "key": "{#4}│  {#2}» Disk",
-      "keyColor": "2",
+      "key": "{#94}│  {#10}» Disk",
+      "keyColor": "10",
       "folders": "/"
     },
     {
       "type": "swap",
-      "key": "{#4}│  {#2}» Swap",
-      "keyColor": "2",
+      "key": "{#94}│  {#10}» Swap",
+      "keyColor": "10",
       "condition": {
         "!system": "macOS"
       }
     },
     {
       "type": "custom",
-      "format": "{#4}│"
+      "format": "{#94}│"
     },
     // Colors
     {
       "type": "colors",
-      "key": "{#4}│",
+      "key": "{#94}│",
       "symbol": "circle"
     },
     // Footer
     {
       "type": "custom",
-      "format": "{#4}╰───────────────────────────────╯"
+      "format": "{#94}╰───────────────────────────────╯"
     }
   ]
 }
