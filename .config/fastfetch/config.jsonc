@@ -130,11 +130,14 @@
       "outputColor": "#7dc4e4"
     },
     {
-      "type": "command",
+      // Native module, not `date`: {timezone-name} reports the host's real
+      // zone, so the servers read GMT and the Mac reads CET instead of
+      // every pane claiming to be UTC.
+      "type": "datetime",
       "key": "{##5b6078}│  {##939ab7}date    ",
       "keyColor": null,
       "outputColor": "#f5a97f",
-      "text": "date -u '+%a %d.%b %Y, %H:%M:%S UTC'"
+      "format": "{weekday-short} {day-in-month}.{month-name-short} {year}, {hour-pretty}:{minute-pretty}:{second-pretty} {timezone-name}"
     },
     {
       "type": "custom",
