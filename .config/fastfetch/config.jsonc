@@ -132,8 +132,12 @@
     {
       // Plain `date`, no format string. Each host's LC_TIME already encodes
       // the style: is_IS.UTF-8 gives "þri. 8 des. 2026 22:53:00 CET" on the
-      // Mac and "þri 8.des 2026, 21:53:00 GMT" on the servers. Hardcoding a
-      // format here would only override what the locale gets right.
+      // Mac and "þri 8.des 2026, 21:53:00 GMT" on tvbox. Hardcoding a format
+      // here would only override what the locale gets right.
+      //
+      // One known exception, left as-is on purpose: bercy-arena ships uutils
+      // coreutils, whose date(1) does not localise month names yet, so it
+      // prints "Tue 8.Dec 2026" there. The English output is accepted.
       "type": "command",
       "key": "{##5b6078}│  {##939ab7}date    ",
       "keyColor": null,
