@@ -130,22 +130,22 @@
       "outputColor": "#7dc4e4"
     },
     {
-      // Pinned to petit-bain's native shape: "þri.  8 des. 2026 22:55:13 CET".
+      // Mirrors petit-bain's native shape: "þri.  8 des. 2026 22:55:13 CET".
       //
-      // Two wrinkles this format has to absorb:
-      //  * The Mac's %a/%b already carry their trailing dot, Linux's do not,
-      //    so the format adds dots and `sed 's/\.\././g'` collapses the
-      //    doubled ones. Without it the Mac prints "þri.. 8 des..".
-      //  * %e space-pads single-digit days, matching the Mac's two spaces.
+      // GNU date is preferred because bercy-arena's /usr/bin/date is uutils
+      // coreutils, which does not localise month names at all ("Tue 8 Dec").
+      // It ships gnu-coreutils alongside, so `gnudate` fixes that host with
+      // no root and no locale change. gdate is homebrew's name on the Mac;
+      // ${G:-date} falls back to whatever `date` is where neither exists.
       //
-      // bercy-arena ships uutils coreutils, whose date(1) does not localise
-      // month names, so it renders "Tue.  8 Dec. 2026" there. English is
-      // accepted for that host.
+      // The dots are literal (Linux is_IS omits them, the Mac's %a/%b supply
+      // them), hence sed collapsing doubled dots; %e space-pads single-digit
+      // days so the columns line up on days 1-9.
       "type": "command",
       "key": "{##5b6078}│  {##939ab7}date    ",
       "keyColor": null,
       "outputColor": "#f5a97f",
-      "text": "date '+%a. %e %b. %Y %H:%M:%S %Z' | sed 's/\\.\\././g'"
+      "text": "G=$(command -v gnudate || command -v gdate); ${G:-date} '+%a. %e %b. %Y %H:%M:%S %Z' | sed 's/\\.\\././g'"
     },
     {
       "type": "custom",
