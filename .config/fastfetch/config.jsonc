@@ -130,19 +130,22 @@
       "outputColor": "#7dc4e4"
     },
     {
-      // Plain `date`, no format string. Each host's LC_TIME already encodes
-      // the style: is_IS.UTF-8 gives "þri. 8 des. 2026 22:53:00 CET" on the
-      // Mac and "þri 8.des 2026, 21:53:00 GMT" on tvbox. Hardcoding a format
-      // here would only override what the locale gets right.
+      // Pinned to petit-bain's native shape: "þri.  8 des. 2026 22:55:13 CET".
       //
-      // One known exception, left as-is on purpose: bercy-arena ships uutils
-      // coreutils, whose date(1) does not localise month names yet, so it
-      // prints "Tue 8.Dec 2026" there. The English output is accepted.
+      // Two wrinkles this format has to absorb:
+      //  * The Mac's %a/%b already carry their trailing dot, Linux's do not,
+      //    so the format adds dots and `sed 's/\.\././g'` collapses the
+      //    doubled ones. Without it the Mac prints "þri.. 8 des..".
+      //  * %e space-pads single-digit days, matching the Mac's two spaces.
+      //
+      // bercy-arena ships uutils coreutils, whose date(1) does not localise
+      // month names, so it renders "Tue.  8 Dec. 2026" there. English is
+      // accepted for that host.
       "type": "command",
       "key": "{##5b6078}│  {##939ab7}date    ",
       "keyColor": null,
       "outputColor": "#f5a97f",
-      "text": "date"
+      "text": "date '+%a. %e %b. %Y %H:%M:%S %Z' | sed 's/\\.\\././g'"
     },
     {
       "type": "custom",
