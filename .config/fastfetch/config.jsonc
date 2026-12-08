@@ -134,7 +134,7 @@
       "key": "{##5b6078}│  {##939ab7}date    ",
       "keyColor": null,
       "outputColor": "#f5a97f",
-      "text": "LC_ALL=C date -u '+%a %d.%b %Y, %H:%M:%S UTC'"
+      "text": "date -u '+%a %d.%b %Y, %H:%M:%S UTC'"
     },
     {
       "type": "custom",
