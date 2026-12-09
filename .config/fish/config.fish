@@ -31,6 +31,14 @@ for brew_bin in \
     end
 end
 
+# --- local binaries ------------------------------------------------------
+# `fleet` and friends live here. Prepended so a locally built binary wins over
+# anything a package manager installed under the same name.
+set -l local_bin "$HOME/.local/bin"
+if test -d $local_bin; and not contains $local_bin $PATH
+    set -gx PATH $local_bin $PATH
+end
+
 # --- mise -----------------------------------------------------------------
 set mise_shims "$HOME/.local/share/mise/shims"
 if test -d $mise_shims
