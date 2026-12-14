@@ -1,5 +1,5 @@
 // Catppuccin Macchiato fastfetch config - shared by ~/projects/dotfiles on
-// petit-bain (macOS), bercy-arena (Ubuntu) and le-klub (Debian).
+// petit-bain (macOS), la-machine (Ubuntu) and le-klub (Debian).
 //
 // Colour roles follow the Catppuccin style guide:
 //   frame    surface2  structural, recedes
@@ -132,7 +132,7 @@
     {
       // Mirrors petit-bain's native shape: "þri.  8 des. 2026 22:55:13 CET".
       //
-      // GNU date is preferred because bercy-arena's /usr/bin/date is uutils
+      // GNU date is preferred because la-machine's /usr/bin/date is uutils
       // coreutils, which does not localise month names at all ("Tue 8 Dec").
       // It ships gnu-coreutils alongside, so `gnudate` fixes that host with
       // no root and no locale change. gdate is homebrew's name on the Mac;
