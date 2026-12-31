@@ -150,11 +150,28 @@
       "keyColor": null,
       "outputColor": "#c6a0f6"
     },
+    // `fleet` reaches Linux hosts over SSH, so fastfetch would otherwise report
+    // `sshd` and opportunistically append the host's OpenSSH package version
+    // (Ubuntu resolves it, Debian/others don't). Pin the Linux row to a fixed
+    // `sshd` so every server renders identically; macOS keeps its real terminal.
     {
       "type": "terminal",
       "key": "{##5b6078}│  {##939ab7}terminal",
       "keyColor": null,
-      "outputColor": "#c6a0f6"
+      "outputColor": "#c6a0f6",
+      "condition": {
+        "!system": "Linux"
+      }
+    },
+    {
+      "type": "custom",
+      "key": "{##5b6078}│  {##939ab7}terminal",
+      "keyColor": null,
+      "outputColor": "#c6a0f6",
+      "format": "sshd",
+      "condition": {
+        "system": "Linux"
+      }
     },
     {
       "type": "custom",
