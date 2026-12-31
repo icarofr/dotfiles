@@ -43,16 +43,20 @@ if test -d $mise_shims
     fish_add_path -gP -m $mise_shims
 end
 
+# --- local binaries ------------------------------------------------------
+# `fleet` and friends live here, and mise itself may be installed here. Prepend
+# before the mise probe so a ~/.local/bin/mise is found in clean login shells.
+set -l local_bin "$HOME/.local/bin"
+if test -d $local_bin
+    fish_add_path -gP -m $local_bin
+end
+
 # Guarded: conf.d/mise.fish (macOS) already hooks mise on its own.
 if command -sq mise; and not functions -q __mise_env_eval
     mise activate fish | source
 end
 
-# --- local binaries ------------------------------------------------------
-# `fleet` and friends live here. Added after Homebrew/mise and moved to the
-# front so a locally built binary wins even when login profiles already had
-# ~/.local/bin at the end of PATH.
-set -l local_bin "$HOME/.local/bin"
+# Keep ~/.local/bin first after mise activation, ahead of the mise shims.
 if test -d $local_bin
     fish_add_path -gP -m $local_bin
 end

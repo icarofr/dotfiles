@@ -6,8 +6,8 @@
 # with `sh -n` and all fish files with `fish --no-execute` when fish is present.
 set -eu
 
-SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-REPO_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+REPO_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd -P)
 CONFIG_ROOT="$REPO_ROOT/.config"
 DST_ROOT="${HOME}/.config"
 failures=0
