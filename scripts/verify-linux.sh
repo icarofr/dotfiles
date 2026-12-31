@@ -26,7 +26,7 @@ check_link() {
         return 0
     fi
 
-    src_canon=$(readlink -f "$src")
+    src_canon=$(readlink -f -- "$src")
 
     if [ ! -L "$dst" ]; then
         if [ -e "$dst" ]; then
@@ -37,7 +37,7 @@ check_link() {
         return 0
     fi
 
-    dst_canon=$(readlink -f "$dst" 2>/dev/null || true)
+    dst_canon=$(readlink -f -- "$dst" 2>/dev/null || true)
     if [ "$dst_canon" != "$src_canon" ]; then
         fail "wrong symlink target: $dst -> ${dst_canon:-<broken>} (expected $src_canon)"
     else
@@ -96,15 +96,13 @@ check_fish_file() {
 }
 
 if command -v fish >/dev/null 2>&1; then
-    [ -e "$CONFIG_ROOT/fish/config.fish" ] && check_fish_file "$CONFIG_ROOT/fish/config.fish"
-    for f in "$CONFIG_ROOT"/fish/conf.d/*.fish; do
-        [ -e "$f" ] || continue
+    fish_list=$(mktemp "${TMPDIR:-/tmp}/verify-linux-fish.XXXXXX")
+    trap 'rm -f -- "$fish_list"' 0 1 2 15
+    find "$CONFIG_ROOT/fish" -type f -name '*.fish' | sort > "$fish_list"
+    while IFS= read -r f; do
+        [ -n "$f" ] || continue
         check_fish_file "$f"
-    done
-    for f in "$CONFIG_ROOT"/fish/functions/*.fish; do
-        [ -e "$f" ] || continue
-        check_fish_file "$f"
-    done
+    done < "$fish_list"
 else
     echo "SKIP fish syntax checks (fish not installed)"
 fi

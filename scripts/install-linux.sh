@@ -4,7 +4,9 @@
 # Creates the canonical ~/.config symlinks shared by every Linux fleet host.
 # Host-local runtime files (fish_variables, fish/local.fish, conf.d/fzf.fish,
 # nushell/history.*, containers/, systemd/, beszel/, gh/, mise/, ...) are
-# never touched.
+# never touched. Parent directories that are symlinks (for example from a
+# previous `stow` tree-fold) are unfolded safely so the repo is never written
+# through.
 set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -33,64 +35,215 @@ done
 
 TS=$(date -u +%Y%m%dT%H%M%SZ)
 
+# POSIX sh has no portable `local`, so every helper uses its own variable
+# prefix to avoid clobbering the caller's variables.
+
+is_inside_repo() {
+    iir_path=$1
+    case "$iir_path" in
+        "$REPO_ROOT"|"$REPO_ROOT"/*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+# assert_safe_dst DST
+# Hard invariant before any rm/mv/ln on DST: its parent must be a real
+# directory (not a symlink) and its resolved parent must not be inside the repo.
+assert_safe_dst() {
+    asd_dst=$1
+    asd_parent=$(dirname -- "$asd_dst")
+
+    if [ -L "$asd_parent" ]; then
+        echo "install-linux: refusing to modify $asd_dst: parent is a symlink ($asd_parent)" >&2
+        exit 1
+    fi
+
+    if [ ! -d "$asd_parent" ]; then
+        echo "install-linux: refusing to modify $asd_dst: parent is not a directory ($asd_parent)" >&2
+        exit 1
+    fi
+
+    asd_real_parent=$(readlink -f -- "$asd_parent")
+    if is_inside_repo "$asd_real_parent"; then
+        echo "install-linux: refusing to modify $asd_dst: real parent $asd_real_parent is inside repo $REPO_ROOT" >&2
+        exit 1
+    fi
+}
+
+# parent_chain_has_symlink DST
+# Returns 0 if any ancestor from DST_ROOT down to DST's parent is a symlink.
+parent_chain_has_symlink() {
+    pch_dst=$1
+    pch_parent=$(dirname -- "$pch_dst")
+
+    if [ -L "$DST_ROOT" ]; then
+        return 0
+    fi
+
+    case "$pch_parent" in
+        "$DST_ROOT") return 1 ;;
+        "$DST_ROOT"/*) ;;
+        *) return 0 ;;
+    esac
+
+    pch_rel=${pch_parent#"$DST_ROOT"}
+    pch_cur=$DST_ROOT
+    pch_oldifs=$IFS
+    IFS=/
+    for pch_comp in $pch_rel; do
+        [ -n "$pch_comp" ] || continue
+        pch_cur="$pch_cur/$pch_comp"
+        if [ -L "$pch_cur" ]; then
+            IFS=$pch_oldifs
+            return 0
+        fi
+    done
+    IFS=$pch_oldifs
+    return 1
+}
+
+# unfold_symlink_dir DIR
+# Replace a symlinked parent directory with a real directory. Symlinks into the
+# repo are simply removed (the repo files stay untouched); external symlinks are
+# moved to a .bak.<UTC> backup first.
+unfold_symlink_dir() {
+    usd_dir=$1
+    usd_target=$(readlink -f -- "$usd_dir" 2>/dev/null || true)
+
+    if [ "$DRY_RUN" -eq 1 ]; then
+        echo "WOULD UNFOLD symlink dir: $usd_dir -> ${usd_target:-<broken>}"
+        return 0
+    fi
+
+    assert_safe_dst "$usd_dir"
+
+    if is_inside_repo "$usd_target"; then
+        rm -f -- "$usd_dir"
+        echo "UNFOLD $usd_dir (removed symlink into repo)"
+    else
+        usd_backup="${usd_dir}.bak.${TS}"
+        usd_n=1
+        while [ -e "$usd_backup" ] || [ -L "$usd_backup" ]; do
+            usd_backup="${usd_dir}.bak.${TS}.${usd_n}"
+            usd_n=$((usd_n + 1))
+        done
+        mv -- "$usd_dir" "$usd_backup"
+        echo "BACKUP symlink dir $usd_dir -> $usd_backup"
+        echo "UNFOLD $usd_dir (replaced external symlink with real dir)"
+    fi
+
+    mkdir -p -- "$usd_dir"
+}
+
+# ensure_parent_chain DST
+# Unfold any symlinked ancestor under DST_ROOT, then create the real parent
+# directory. In dry-run mode it only reports what would be unfolded.
+ensure_parent_chain() {
+    epc_dst=$1
+    epc_parent=$(dirname -- "$epc_dst")
+
+    case "$epc_parent" in
+        "$DST_ROOT"|"$DST_ROOT"/*) ;;
+        *)
+            echo "install-linux: refusing destination outside $DST_ROOT: $epc_dst" >&2
+            exit 1
+            ;;
+    esac
+
+    if [ -L "$DST_ROOT" ]; then
+        unfold_symlink_dir "$DST_ROOT"
+    fi
+
+    if [ "$DRY_RUN" -eq 0 ]; then
+        mkdir -p -- "$DST_ROOT"
+    fi
+
+    epc_rel=${epc_parent#"$DST_ROOT"}
+    if [ -n "$epc_rel" ]; then
+        epc_oldifs=$IFS
+        IFS=/
+        epc_cur=$DST_ROOT
+        for epc_comp in $epc_rel; do
+            [ -n "$epc_comp" ] || continue
+            epc_cur="$epc_cur/$epc_comp"
+            if [ -L "$epc_cur" ]; then
+                unfold_symlink_dir "$epc_cur"
+            elif [ "$DRY_RUN" -eq 0 ] && [ ! -e "$epc_cur" ]; then
+                mkdir -p -- "$epc_cur"
+            fi
+        done
+        IFS=$epc_oldifs
+    fi
+
+    if [ "$DRY_RUN" -eq 0 ]; then
+        mkdir -p -- "$epc_parent"
+    fi
+}
+
 # link_path SRC DST
 #   - already canonical symlink        -> OK, skip
 #   - regular file identical to SRC    -> replace cleanly, no backup
 #   - diverged file/dir/wrong symlink  -> back up to DST.bak.<UTC>, then link
 link_path() {
-    src=$1
-    dst=$2
+    lp_src=$1
+    lp_dst=$2
 
-    if [ ! -e "$src" ] && [ ! -L "$src" ]; then
-        echo "install-linux: missing repo source: $src" >&2
+    if [ ! -e "$lp_src" ] && [ ! -L "$lp_src" ]; then
+        echo "install-linux: missing repo source: $lp_src" >&2
         exit 1
     fi
 
-    src_canon=$(readlink -f "$src")
+    ensure_parent_chain "$lp_dst"
+    lp_src_canon=$(readlink -f -- "$lp_src")
 
     if [ "$DRY_RUN" -eq 1 ]; then
-        if [ -L "$dst" ] && [ "$(readlink -f "$dst" 2>/dev/null || true)" = "$src_canon" ]; then
-            echo "OK (dry-run) $dst -> $src_canon"
-        elif [ -f "$src" ] && [ -f "$dst" ] && [ ! -L "$dst" ] && cmp -s "$src" "$dst"; then
-            echo "WOULD REPLACE identical file with symlink: $dst"
-        elif [ -e "$dst" ] || [ -L "$dst" ]; then
-            echo "WOULD BACKUP and link: $dst -> $src_canon"
+        if parent_chain_has_symlink "$lp_dst"; then
+            echo "WOULD LINK: $lp_dst -> $lp_src_canon"
+            return 0
+        fi
+
+        if [ -L "$lp_dst" ] && [ "$(readlink -f -- "$lp_dst" 2>/dev/null || true)" = "$lp_src_canon" ]; then
+            echo "OK (dry-run) $lp_dst -> $lp_src_canon"
+        elif [ -f "$lp_src" ] && [ -f "$lp_dst" ] && [ ! -L "$lp_dst" ] && cmp -s -- "$lp_src" "$lp_dst"; then
+            echo "WOULD REPLACE identical file with symlink: $lp_dst"
+        elif [ -e "$lp_dst" ] || [ -L "$lp_dst" ]; then
+            echo "WOULD BACKUP and link: $lp_dst -> $lp_src_canon"
         else
-            echo "WOULD LINK: $dst -> $src_canon"
+            echo "WOULD LINK: $lp_dst -> $lp_src_canon"
         fi
         return 0
     fi
 
-    dst_dir=$(dirname -- "$dst")
-    mkdir -p -- "$dst_dir"
-
-    if [ -L "$dst" ] && [ "$(readlink -f "$dst" 2>/dev/null || true)" = "$src_canon" ]; then
-        echo "OK $dst -> $src_canon"
+    if [ -L "$lp_dst" ] && [ "$(readlink -f -- "$lp_dst" 2>/dev/null || true)" = "$lp_src_canon" ]; then
+        echo "OK $lp_dst -> $lp_src_canon"
         return 0
     fi
 
-    if [ -f "$src" ] && [ -f "$dst" ] && [ ! -L "$dst" ] && [ ! -d "$dst" ] && cmp -s "$src" "$dst"; then
-        rm -f -- "$dst"
-        ln -s -- "$src_canon" "$dst"
-        echo "LINK $dst -> $src_canon (replaced identical file)"
+    if [ -f "$lp_src" ] && [ -f "$lp_dst" ] && [ ! -L "$lp_dst" ] && [ ! -d "$lp_dst" ] && cmp -s -- "$lp_src" "$lp_dst"; then
+        assert_safe_dst "$lp_dst"
+        rm -f -- "$lp_dst"
+        ln -s -- "$lp_src_canon" "$lp_dst"
+        echo "LINK $lp_dst -> $lp_src_canon (replaced identical file)"
         return 0
     fi
 
-    if [ -e "$dst" ] || [ -L "$dst" ]; then
-        backup="${dst}.bak.${TS}"
-        n=1
-        while [ -e "$backup" ] || [ -L "$backup" ]; do
-            backup="${dst}.bak.${TS}.${n}"
-            n=$((n + 1))
+    if [ -e "$lp_dst" ] || [ -L "$lp_dst" ]; then
+        assert_safe_dst "$lp_dst"
+        lp_backup="${lp_dst}.bak.${TS}"
+        lp_n=1
+        while [ -e "$lp_backup" ] || [ -L "$lp_backup" ]; do
+            lp_backup="${lp_dst}.bak.${TS}.${lp_n}"
+            lp_n=$((lp_n + 1))
         done
-        mv -- "$dst" "$backup"
-        echo "BACKUP $dst -> $backup"
+        mv -- "$lp_dst" "$lp_backup"
+        echo "BACKUP $lp_dst -> $lp_backup"
     fi
 
     # Use plain `ln -s` (not `ln -sfn`) so an existing real directory can never
     # be linked inside; any existing destination was moved above.
-    ln -s -- "$src_canon" "$dst"
-    echo "LINK $dst -> $src_canon"
+    assert_safe_dst "$lp_dst"
+    ln -s -- "$lp_src_canon" "$lp_dst"
+    echo "LINK $lp_dst -> $lp_src_canon"
 }
 
 # Core configs

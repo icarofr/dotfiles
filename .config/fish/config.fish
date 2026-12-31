@@ -1,24 +1,19 @@
 set -gx EDITOR nano
 set -gx VISUAL nano
 
-# --- zoxide ---------------------------------------------------------------
-# On some hosts (macOS) conf.d/zoxide.fish already defines the full zoxide
-# function set, so only initialise where zoxide is unwired.
-if status is-interactive
-    command -sq zoxide; and not functions -q __zoxide_z
-    and zoxide init fish --cmd cd | source
-end
-
 # --- Docker / Podman socket ----------------------------------------------
 # Linux uses the per-user systemd runtime dir; macOS has no such path, so
 # leave it unset there rather than exporting a path that can't exist.
-# Prefer rootless Podman when it is available (podman binary or socket);
-# otherwise only point Docker at a socket that actually exists.
+# Prefer rootless Podman when it is available (podman binary or socket), but
+# only redirect DOCKER_HOST to Podman when its socket exists or real docker is
+# absent, so a host with rootful docker keeps working.
 if test (uname) = Linux
     set -l podman_sock "/run/user/"(id -u)"/podman/podman.sock"
     if command -sq podman; or test -S $podman_sock
         set -gx CONTAINER_HOST "unix://$podman_sock"
-        set -gx DOCKER_HOST "unix://$podman_sock"
+        if test -S $podman_sock; or not command -sq docker
+            set -gx DOCKER_HOST "unix://$podman_sock"
+        end
         if status is-interactive; and not command -sq docker
             alias docker podman
         end
@@ -42,25 +37,33 @@ for brew_bin in \
     end
 end
 
-# --- local binaries ------------------------------------------------------
-# `fleet` and friends live here. Prepended so a locally built binary wins over
-# anything a package manager installed under the same name.
-set -l local_bin "$HOME/.local/bin"
-if test -d $local_bin; and not contains $local_bin $PATH
-    set -gx PATH $local_bin $PATH
-end
-
 # --- mise -----------------------------------------------------------------
-set mise_shims "$HOME/.local/share/mise/shims"
+set -l mise_shims "$HOME/.local/share/mise/shims"
 if test -d $mise_shims
-    if not contains $mise_shims $PATH
-        set -gx PATH $mise_shims $PATH
-    end
+    fish_add_path -gP -m $mise_shims
 end
 
 # Guarded: conf.d/mise.fish (macOS) already hooks mise on its own.
 if command -sq mise; and not functions -q __mise_env_eval
     mise activate fish | source
+end
+
+# --- local binaries ------------------------------------------------------
+# `fleet` and friends live here. Added after Homebrew/mise and moved to the
+# front so a locally built binary wins even when login profiles already had
+# ~/.local/bin at the end of PATH.
+set -l local_bin "$HOME/.local/bin"
+if test -d $local_bin
+    fish_add_path -gP -m $local_bin
+end
+
+# --- zoxide ---------------------------------------------------------------
+# On some hosts (macOS) conf.d/zoxide.fish already defines the full zoxide
+# function set, so only initialise where zoxide is unwired. Runs after the
+# Homebrew/mise/local-bin PATH setup so Linuxbrew's zoxide is found.
+if status is-interactive
+    command -sq zoxide; and not functions -q __zoxide_z
+    and zoxide init fish --cmd cd | source
 end
 
 # --- aliases --------------------------------------------------------------

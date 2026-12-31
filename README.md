@@ -33,7 +33,10 @@ The installer is idempotent. Already-correct symlinks are reported as `OK`;
 an identical regular file is replaced cleanly with the symlink (no `.bak`);
 a diverged file, directory or wrong symlink is backed up to
 `<path>.bak.<UTC-timestamp>` before linking. Host-local runtime files are
-never touched.
+never touched. If an existing parent directory under `~/.config/` is itself a
+symlink (for example a `stow` tree-fold into the repo), it is unfolded safely
+before linking — symlinks into the repo are removed without touching the repo,
+and external parent symlinks are backed up first.
 
 ## Managed symlinks
 
