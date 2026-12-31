@@ -1,7 +1,8 @@
-// Catppuccin Macchiato fastfetch config - shared by all 5 fleet machines:
-// petit-bain, la-machine, backstage-btm, le-klub and supersonic-records.
-// Every host emits the exact same 15 properties, so `fleet` and
-// `fleet --hide-art` render uniform sections and line counts everywhere.
+// Catppuccin Macchiato fastfetch config — default rich profile for interactive
+// `fetch`/`fastfetch` on every fleet machine: petit-bain, la-machine,
+// backstage-btm, le-klub and supersonic-records.
+// `fleet` passes the separate abridged `fleet.jsonc` with `--config` so its
+// panes stay uniform; keep this file verbose.
 //
 // Colour roles follow the Catppuccin style guide:
 //   frame    surface2  structural, recedes
@@ -13,8 +14,8 @@
 //     {#6} is blink; use {##RRGGBB} for colour.
 //  2. No Nerd Font is installed on either Linux host, so every glyph here is
 //     box-drawing or geometric. Icons would render as tofu there.
-//  3. fleet.fish caps panes at 109 visible columns. Values must stay short,
-//     so don't lengthen `date`.
+//  3. fleet.jsonc caps panes at 109 visible columns. Keep values here
+//     reasonably short too so both profiles stay consistent.
 //  4. Negated conditions work for `system` but NOT `host` (2.72 matches every
 //     machine). Gate platform-only modules on `system`, not `!host`.
 
@@ -145,6 +146,34 @@
       "format": "{##5b6078}│ {##c6a0f6}▎ {##c6a0f6}Desktop"
     },
     {
+      "type": "de",
+      "key": "{##5b6078}│  {##939ab7}de      ",
+      "keyColor": null,
+      "outputColor": "#c6a0f6"
+    },
+    {
+      "type": "wm",
+      "key": "{##5b6078}│  {##939ab7}wm      ",
+      "keyColor": null,
+      "outputColor": "#c6a0f6",
+      "format": "{version}"
+    },
+    {
+      "type": "wmtheme",
+      "key": "{##5b6078}│  {##939ab7}theme   ",
+      "keyColor": null,
+      "outputColor": "#f5bde6"
+    },
+    {
+      "type": "display",
+      "key": "{##5b6078}│  {##939ab7}display ",
+      "keyColor": null,
+      "outputColor": "#f5bde6",
+      "condition": {
+        "!system": "Linux"
+      }
+    },
+    {
       "type": "shell",
       "key": "{##5b6078}│  {##939ab7}shell   ",
       "keyColor": null,
@@ -155,6 +184,12 @@
       "key": "{##5b6078}│  {##939ab7}terminal",
       "keyColor": null,
       "outputColor": "#c6a0f6"
+    },
+    {
+      "type": "terminalfont",
+      "key": "{##5b6078}│  {##939ab7}font    ",
+      "keyColor": null,
+      "outputColor": "#b7bdf8"
     },
     {
       "type": "custom",

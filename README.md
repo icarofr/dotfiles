@@ -50,6 +50,7 @@ external parent symlinks are backed up first.
 | Managed path under `~/.config/` | Points to repo file/dir |
 | --- | --- |
 | `fastfetch/config.jsonc` | `.config/fastfetch/config.jsonc` |
+| `fastfetch/fleet.jsonc` | `.config/fastfetch/fleet.jsonc` |
 | `fish/config.fish` | `.config/fish/config.fish` |
 | `fish/conf.d/theme.fish` | `.config/fish/conf.d/theme.fish` |
 | `fish/fish_plugins` | `.config/fish/fish_plugins` |

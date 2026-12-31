@@ -1,0 +1,216 @@
+// Catppuccin Macchiato fastfetch config — abridged `fleet` profile.
+// `fleet` passes this file explicitly with `--config`; interactive
+// `fetch`/`fastfetch` uses the richer `config.jsonc` instead.
+// Shared by all 5 fleet machines: petit-bain, la-machine, backstage-btm,
+// le-klub and supersonic-records.
+// Every host emits the exact same 15 properties, so `fleet` and
+// `fleet --hide-art` render uniform sections and line counts everywhere.
+//
+// Colour roles follow the Catppuccin style guide:
+//   frame    surface2  structural, recedes
+//   labels   overlay2  "subtle labels"
+//   values   per-row accent, so colour sits on the data
+//
+// Constraints worth remembering before editing:
+//  1. {#N} is a RAW SGR parameter, not a palette index. {#4} is underline and
+//     {#6} is blink; use {##RRGGBB} for colour.
+//  2. No Nerd Font is installed on either Linux host, so every glyph here is
+//     box-drawing or geometric. Icons would render as tofu there.
+//  3. fleet.fish caps panes at 109 visible columns. Values must stay short,
+//     so don't lengthen `date`.
+//  4. Negated conditions work for `system` but NOT `host` (2.72 matches every
+//     machine). Gate platform-only modules on `system`, not `!host`.
+
+{
+  "logo": {
+    "source": "auto",
+    "color": {
+      "1": "#b7bdf8",
+      "2": "#8aadf4",
+      "3": "#91d7e3",
+      "4": "#7dc4e4",
+      "5": "#8bd5ca",
+      "6": "#8aadf4"
+    },
+    "padding": {
+      "top": 2,
+      "left": 1,
+      "right": 3
+    }
+  },
+  "display": {
+    "separator": "  ",
+    "color": {
+      "keys": "#939ab7",
+      "output": "#cad3f5",
+      "title": "#b7bdf8",
+      "separator": "#5b6078"
+    },
+    "percent": {
+      "color": {
+        "green": "#a6da95",
+        "yellow": "#eed49f",
+        "red": "#ed8796"
+      }
+    }
+  },
+  "modules": [
+    {
+      "type": "title",
+      "format": "{##5b6078}╭────────────── {##b7bdf8}{host-name}"
+    },
+    {
+      "type": "custom",
+      "format": "{##5b6078}│ {##7dc4e4}▎ {##7dc4e4}System"
+    },
+    {
+      "type": "os",
+      "key": "{##5b6078}│  {##939ab7}os      ",
+      "keyColor": null,
+      "outputColor": "#91d7e3"
+    },
+    {
+      "type": "host",
+      "key": "{##5b6078}│  {##939ab7}model   ",
+      "keyColor": null,
+      "outputColor": "#91d7e3",
+      "format": "{name}"
+    },
+    {
+      "type": "kernel",
+      "key": "{##5b6078}│  {##939ab7}kernel  ",
+      "keyColor": null,
+      "outputColor": "#91d7e3"
+    },
+    {
+      "type": "uptime",
+      "key": "{##5b6078}│  {##939ab7}uptime  ",
+      "keyColor": null,
+      "outputColor": "#a6da95"
+    },
+    {
+      "type": "packages",
+      "key": "{##5b6078}│  {##939ab7}packages",
+      "keyColor": null,
+      "outputColor": "#a6da95",
+      "format": "{all}"
+    },
+    {
+      "type": "command",
+      "key": "{##5b6078}│  {##939ab7}locale  ",
+      "keyColor": null,
+      "outputColor": "#f5a97f",
+      "text": "defaults read -g AppleLocale 2>/dev/null | tr '_' '-'",
+      "condition": {
+        "!system": "Linux"
+      }
+    },
+    {
+      "type": "command",
+      "key": "{##5b6078}│  {##939ab7}locale  ",
+      "keyColor": null,
+      "outputColor": "#f5a97f",
+      "text": "awk -F= '/^(LANG|LC_TIME)=/{gsub(/\"/,\"\",$2);gsub(/\\.UTF-8/,\"\",$2);if(!s)s=$2;else if(s!=$2)s=s\", \"$2}END{print s}' /etc/default/locale",
+      "condition": {
+        "system": "Linux"
+      }
+    },
+    {
+      "type": "localip",
+      "key": "{##5b6078}│  {##939ab7}ip      ",
+      "keyColor": null,
+      "outputColor": "#7dc4e4"
+    },
+    {
+      // Mirrors petit-bain's native shape: "þri.  8 des. 2026 22:55:13 CET".
+      //
+      // GNU date is preferred because la-machine's /usr/bin/date is uutils
+      // coreutils, which does not localise month names at all ("Tue 8 Dec").
+      // It ships gnu-coreutils alongside, so `gnudate` fixes that host with
+      // no root and no locale change. gdate is homebrew's name on the Mac;
+      // ${G:-date} falls back to whatever `date` is where neither exists.
+      //
+      // The dots are literal (Linux is_IS omits them, the Mac's %a/%b supply
+      // them), hence sed collapsing doubled dots; %e space-pads single-digit
+      // days so the columns line up on days 1-9.
+      "type": "command",
+      "key": "{##5b6078}│  {##939ab7}date    ",
+      "keyColor": null,
+      "outputColor": "#f5a97f",
+      "text": "G=$(command -v gnudate || command -v gdate); ${G:-date} '+%a. %e %b. %Y %H:%M:%S %Z' | sed 's/\\.\\././g'"
+    },
+    {
+      "type": "custom",
+      "format": "{##5b6078}│"
+    },
+    {
+      "type": "custom",
+      "format": "{##5b6078}│ {##c6a0f6}▎ {##c6a0f6}Desktop"
+    },
+    {
+      "type": "shell",
+      "key": "{##5b6078}│  {##939ab7}shell   ",
+      "keyColor": null,
+      "outputColor": "#c6a0f6"
+    },
+    {
+      "type": "terminal",
+      "key": "{##5b6078}│  {##939ab7}terminal",
+      "keyColor": null,
+      "outputColor": "#c6a0f6"
+    },
+    {
+      "type": "custom",
+      "format": "{##5b6078}│"
+    },
+    {
+      "type": "custom",
+      "format": "{##5b6078}│ {##8bd5ca}▎ {##8bd5ca}Hardware"
+    },
+    {
+      "type": "cpu",
+      "key": "{##5b6078}│  {##939ab7}cpu     ",
+      "keyColor": null,
+      "outputColor": "#8bd5ca"
+    },
+    {
+      "type": "gpu",
+      "key": "{##5b6078}│  {##939ab7}gpu     ",
+      "keyColor": null,
+      "outputColor": "#8bd5ca",
+      "format": "{name}"
+    },
+    {
+      "type": "memory",
+      "key": "{##5b6078}│  {##939ab7}memory  ",
+      "keyColor": null,
+      "outputColor": "#f5a97f"
+    },
+    {
+      "type": "disk",
+      "key": "{##5b6078}│  {##939ab7}disk    ",
+      "keyColor": null,
+      "outputColor": "#eed49f",
+      "folders": "/"
+    },
+    {
+      "type": "swap",
+      "key": "{##5b6078}│  {##939ab7}swap    ",
+      "keyColor": null,
+      "outputColor": "#eed49f"
+    },
+    {
+      "type": "custom",
+      "format": "{##5b6078}│"
+    },
+    {
+      "type": "colors",
+      "key": "{##5b6078}│",
+      "symbol": "circle"
+    },
+    {
+      "type": "custom",
+      "format": "{##5b6078}╰───────────────────────────────╯"
+    }
+  ]
+}

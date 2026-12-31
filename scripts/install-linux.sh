@@ -309,6 +309,7 @@ prune_stale_links
 
 # Core configs
 link_path "$CONFIG_ROOT/fastfetch/config.jsonc" "$DST_ROOT/fastfetch/config.jsonc"
+link_path "$CONFIG_ROOT/fastfetch/fleet.jsonc" "$DST_ROOT/fastfetch/fleet.jsonc"
 link_path "$CONFIG_ROOT/fish/config.fish" "$DST_ROOT/fish/config.fish"
 link_path "$CONFIG_ROOT/fish/conf.d/theme.fish" "$DST_ROOT/fish/conf.d/theme.fish"
 link_path "$CONFIG_ROOT/fish/fish_plugins" "$DST_ROOT/fish/fish_plugins"

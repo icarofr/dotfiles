@@ -67,6 +67,7 @@ check_link() {
 if [ "$REPO_ONLY" -eq 0 ]; then
     # Core configs
     check_link "$CONFIG_ROOT/fastfetch/config.jsonc" "$DST_ROOT/fastfetch/config.jsonc"
+    check_link "$CONFIG_ROOT/fastfetch/fleet.jsonc" "$DST_ROOT/fastfetch/fleet.jsonc"
     check_link "$CONFIG_ROOT/fish/config.fish" "$DST_ROOT/fish/config.fish"
     check_link "$CONFIG_ROOT/fish/conf.d/theme.fish" "$DST_ROOT/fish/conf.d/theme.fish"
     check_link "$CONFIG_ROOT/fish/fish_plugins" "$DST_ROOT/fish/fish_plugins"
