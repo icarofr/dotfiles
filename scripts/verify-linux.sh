@@ -10,7 +10,26 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 REPO_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd -P)
 CONFIG_ROOT="$REPO_ROOT/.config"
 DST_ROOT="${HOME}/.config"
+REPO_ONLY=0
 failures=0
+
+usage() {
+    cat <<'EOF'
+Usage: scripts/verify-linux.sh [--repo-only]
+
+Verify the Linux fleet dotfiles setup.
+  --repo-only, -r   Skip ~/.config symlink checks; only check repo scripts/config.
+EOF
+}
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --repo-only|-r) REPO_ONLY=1 ;;
+        -h|--help) usage; exit 0 ;;
+        *) echo "verify-linux: unknown argument: $1" >&2; usage >&2; exit 2 ;;
+    esac
+    shift
+done
 
 fail() {
     echo "FAIL $1" >&2
@@ -45,34 +64,35 @@ check_link() {
     fi
 }
 
-# Core configs
-check_link "$CONFIG_ROOT/fastfetch/config.jsonc" "$DST_ROOT/fastfetch/config.jsonc"
-check_link "$CONFIG_ROOT/fish/config.fish" "$DST_ROOT/fish/config.fish"
-check_link "$CONFIG_ROOT/fish/conf.d/theme.fish" "$DST_ROOT/fish/conf.d/theme.fish"
-check_link "$CONFIG_ROOT/fish/fish_plugins" "$DST_ROOT/fish/fish_plugins"
+if [ "$REPO_ONLY" -eq 0 ]; then
+    # Core configs
+    check_link "$CONFIG_ROOT/fastfetch/config.jsonc" "$DST_ROOT/fastfetch/config.jsonc"
+    check_link "$CONFIG_ROOT/fish/config.fish" "$DST_ROOT/fish/config.fish"
+    check_link "$CONFIG_ROOT/fish/conf.d/theme.fish" "$DST_ROOT/fish/conf.d/theme.fish"
+    check_link "$CONFIG_ROOT/fish/fish_plugins" "$DST_ROOT/fish/fish_plugins"
 
-for f in "$CONFIG_ROOT"/fish/functions/*.fish; do
-    [ -e "$f" ] || continue
-    name=$(basename -- "$f")
-    check_link "$f" "$DST_ROOT/fish/functions/$name"
-done
+    for f in "$CONFIG_ROOT"/fish/functions/*.fish; do
+        [ -e "$f" ] || continue
+        name=$(basename -- "$f")
+        check_link "$f" "$DST_ROOT/fish/functions/$name"
+    done
 
-# Helix
-check_link "$CONFIG_ROOT/helix/config.toml" "$DST_ROOT/helix/config.toml"
-check_link "$CONFIG_ROOT/helix/languages.toml" "$DST_ROOT/helix/languages.toml"
+    # Helix
+    check_link "$CONFIG_ROOT/helix/config.toml" "$DST_ROOT/helix/config.toml"
+    check_link "$CONFIG_ROOT/helix/languages.toml" "$DST_ROOT/helix/languages.toml"
 
-# Starship
-check_link "$CONFIG_ROOT/starship/starship.toml" "$DST_ROOT/starship/starship.toml"
+    # Zellij
+    check_link "$CONFIG_ROOT/zellij/config.kdl" "$DST_ROOT/zellij/config.kdl"
+    check_link "$CONFIG_ROOT/zellij/layouts/compact_top.kdl" "$DST_ROOT/zellij/layouts/compact_top.kdl"
 
-# Zellij
-check_link "$CONFIG_ROOT/zellij/config.kdl" "$DST_ROOT/zellij/config.kdl"
-check_link "$CONFIG_ROOT/zellij/layouts/compact_top.kdl" "$DST_ROOT/zellij/layouts/compact_top.kdl"
-
-# Nushell
-check_link "$CONFIG_ROOT/nushell/config.nu" "$DST_ROOT/nushell/config.nu"
-check_link "$CONFIG_ROOT/nushell/env.nu" "$DST_ROOT/nushell/env.nu"
-check_link "$CONFIG_ROOT/nushell/modules" "$DST_ROOT/nushell/modules"
-check_link "$CONFIG_ROOT/nushell/vendor" "$DST_ROOT/nushell/vendor"
+    # Nushell
+    check_link "$CONFIG_ROOT/nushell/config.nu" "$DST_ROOT/nushell/config.nu"
+    check_link "$CONFIG_ROOT/nushell/env.nu" "$DST_ROOT/nushell/env.nu"
+    check_link "$CONFIG_ROOT/nushell/modules" "$DST_ROOT/nushell/modules"
+    check_link "$CONFIG_ROOT/nushell/vendor" "$DST_ROOT/nushell/vendor"
+else
+    echo "SKIP symlink checks (--repo-only)"
+fi
 
 # POSIX shell syntax checks
 for script in "$SCRIPT_DIR/install-linux.sh" "$SCRIPT_DIR/verify-linux.sh"; do

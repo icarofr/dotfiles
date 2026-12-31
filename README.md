@@ -1,18 +1,18 @@
 # dotfiles
 
-Source of truth lives under `.config/`.
+Minimal shared dotfiles for the Linux fleet. Source of truth lives under
+`.config/`.
 
 ## Fleet model
 
 All four Linux fleet hosts — `backstage-btm`, `la-machine`,
 `supersonic-records` and `le-klub` — share the exact same Linux dotfiles and
 the exact same `~/.config/` symlinks, installed by `scripts/install-linux.sh`.
-macOS (`petit-bain`) is intentionally allowed to diverge and remain bespoke;
-its existing `bootstrap.nu` / `stow` workflow is kept as-is.
+macOS (`petit-bain`) is intentionally allowed to diverge and remain bespoke.
 
 ## Fresh Linux bootstrap
 
-The Linux installer is zero-dependency POSIX `sh` — it needs neither `stow` nor
+The installer is zero-dependency POSIX `sh` — it needs neither `stow` nor
 `nushell`. It resolves the repo root from its own location, so it works whether
 the repo is cloned at `~/Code/dotfiles`, `~/projects/dotfiles` or anywhere else.
 
@@ -33,10 +33,17 @@ The installer is idempotent. Already-correct symlinks are reported as `OK`;
 an identical regular file is replaced cleanly with the symlink (no `.bak`);
 a diverged file, directory or wrong symlink is backed up to
 `<path>.bak.<UTC-timestamp>` before linking. Host-local runtime files are
-never touched. If an existing parent directory under `~/.config/` is itself a
-symlink (for example a `stow` tree-fold into the repo), it is unfolded safely
-before linking — symlinks into the repo are removed without touching the repo,
-and external parent symlinks are backed up first.
+never touched.
+
+Dangling symlinks under `~/.config/` that point inside this repo (for example
+from a config that was removed from the repo) are pruned cleanly, and an
+empty top-level config directory left behind is removed if empty. `--dry-run`
+reports these as `WOULD PRUNE` without changing anything.
+
+If an existing parent directory under `~/.config/` is itself a symlink (for
+example a `stow` tree-fold into the repo), it is unfolded safely before
+linking — symlinks into the repo are removed without touching the repo, and
+external parent symlinks are backed up first.
 
 ## Managed symlinks
 
@@ -49,13 +56,15 @@ and external parent symlinks are backed up first.
 | `fish/functions/<name>.fish` (each file: `catf`, `fetch`, `fish_prompt`, `la`, `ll`, `lla`, `ls`, `neofetch`, `tree`) | `.config/fish/functions/<name>.fish` |
 | `helix/config.toml` | `.config/helix/config.toml` |
 | `helix/languages.toml` | `.config/helix/languages.toml` |
-| `starship/starship.toml` | `.config/starship/starship.toml` |
 | `zellij/config.kdl` | `.config/zellij/config.kdl` |
 | `zellij/layouts/compact_top.kdl` | `.config/zellij/layouts/compact_top.kdl` |
 | `nushell/config.nu` | `.config/nushell/config.nu` |
 | `nushell/env.nu` | `.config/nushell/env.nu` |
 | `nushell/modules` | `.config/nushell/modules` (directory) |
 | `nushell/vendor` | `.config/nushell/vendor` (directory) |
+
+Hardware keyboard Vial backups live under `.config/keyboards/silakka54/` and
+are intentionally not symlinked.
 
 ## Untouched host-local files
 
@@ -80,39 +89,13 @@ exists, so per-host overrides stay out of the repo.
 ./scripts/verify-linux.sh
 ```
 
-`verify-linux.sh` checks every managed symlink exists, is a symlink and
-resolves (`readlink -f`) to the matching repo path. It also runs `sh -n` on
-both Linux scripts and, when `fish` is installed, `fish --no-execute` on every
-`.fish` file under `.config/fish/`.
+`verify-linux.sh` is the single verifier. It checks every managed symlink
+exists, is a symlink and resolves (`readlink -f`) to the matching repo path,
+runs `sh -n` on both Linux scripts, and — when `fish` is installed — runs
+`fish --no-execute` on every `.fish` file under `.config/fish/`.
 
-If Nushell is available, the repo-wide checker still works too:
-
-```sh
-nu check.nu
-```
-
-`check.nu` (via `scripts/check.nu`) validates the repo layout, sources the
-Nushell config, syntax-checks the Linux `sh` scripts and all fish files, and
-syntax-checks zsh when installed.
-
-## Other hosts / legacy workflow
-
-`bootstrap.nu` remains for macOS (`petit-bain`) and hosts that have `stow` and
-`nu`:
+To verify only the repo contents on a fresh checkout (no `~/.config` links):
 
 ```sh
-nu bootstrap.nu
+./scripts/verify-linux.sh --repo-only
 ```
-
-Run a subset if needed:
-
-```sh
-nu bootstrap.nu fish nushell
-```
-
-Notes:
-
-- On macOS, `bootstrap.nu` creates the Nushell bridge at
-  `~/Library/Application Support/nushell`.
-- For zsh, `bootstrap.nu` creates `~/.zshenv` as a bridge into `~/.config/zsh`.
-- `scripts/check.nu` can also be run directly with `nu scripts/check.nu`.

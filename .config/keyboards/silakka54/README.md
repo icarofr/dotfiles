@@ -1,7 +1,7 @@
-# Silakka54 — Linux / Cinnamon / Ghostty layout
+# Silakka54 — Linux / Cinnamon layout
 
 A 54-key column-staggered split keyboard, running a personal QWERTY layout
-adapted for Linux + Cinnamon + Ghostty.
+adapted for Linux + Cinnamon.
 
 Two `.vil` exports live here:
 
@@ -57,9 +57,9 @@ trns F8   F9   F10  F11  F12        no    no      no      no      no      no
   `← L`, `→ I` style, but on homerow keys).
 - Right ring column = clipboard / save chords — **`Ctrl+Z/X/C/V/S`** on
   Linux (the macOS reference uses `Cmd+` instead). These work in editors,
-  browsers, file managers. In Ghostty, `Ctrl+C` still reaches the shell as
-  SIGINT and `Ctrl+V` passes through, so use `Ctrl+Shift+C/V` (Ghostty
-  defaults) for terminal clipboard — see [Ghostty coordination](#ghostty).
+  browsers, file managers. In the terminal, `Ctrl+C` still reaches the shell
+  as SIGINT and `Ctrl+V` passes through, so use `Ctrl+Shift+C/V` for terminal
+  clipboard.
 - Left side carries F1–F12 in two columns.
 
 ### Layer 2 — Media + brightness (momentary, via `MO(2)` only)
@@ -107,60 +107,15 @@ Nothing else changed. The 8 differences above are the *only* deltas.
 
 ---
 
-<a name="ghostty"></a>
-## Coordination: Ghostty
-
-See [`../../ghostty/config`](../../ghostty/config). The keybinds there are
-picked to not collide with what the keyboard already sends:
-
-| Action              | Ghostty keybind       | Why it's safe |
-| --- | --- | --- |
-| New tab             | `Ctrl+Shift+T`        | Not used by Cinnamon; on Layer 1 the keyboard sends `Ctrl+T` (no Shift) which goes to the shell — harmless. |
-| Close tab           | `Ctrl+Shift+W`        | Same reasoning. |
-| New split right/down| `Ctrl+Shift+O` / `E`  | Cinnamon doesn't bind these. |
-| Focus split         | `Ctrl+Alt+Arrows`     | Cinnamon uses `Ctrl+Alt+Arrows` for workspace switch — **known conflict, see below**. |
-| Toggle split zoom   | `Ctrl+Shift+Enter`    | Safe. |
-| Copy / paste        | `Ctrl+Shift+C` / `V`  | On Layer 1 the keyboard sends `Ctrl+C` (SIGINT) and `Ctrl+V` (passthrough) — different keys, no conflict. |
-| Fullscreen          | `F11`                 | Cinnamon leaves `F11` unset by default. |
-| Reload config       | `Ctrl+Shift+Comma`   | Safe. |
-
-**One conscious conflict**: `Ctrl+Alt+Arrows` is wanted by *both* Ghostty
-(split focus) and Cinnamon (workspace switch). When Ghostty has focus, the
-keybind goes to Ghostty. When any other app has focus, it switches
-workspace. This is intentional — inside the terminal you rarely switch
-workspace via keyboard (you'd use the keyboard's own layer instead). If you
-prefer workspace switching to always win, remove the `goto_split:*`
-keybinds from `ghostty/config` and reach them via `Ctrl+Shift+Arrows`
-instead.
-
----
-
 ## Coordination: Cinnamon
 
-Run `scripts/cinnamon-shortcuts.nu` on the Linux host (not on macOS) to
-apply just three changes:
-
-1. Disable Cinnamon's default `terminal` media key (it launches
-   `x-terminal-emulator`, not Ghostty).
-2. Add `Ctrl+Alt+T` as a **custom** keybind that explicitly launches
-   `ghostty` — same shortcut, correct target.
-3. Add `Super+G` → launch Ghostty (thumb-cluster friendly: Super is your
-   left thumb, G is index-finger home row).
-
-Everything else is left at Cinnamon defaults:
+Cinnamon's defaults line up with the layout:
 
 | Surface | Default | Why we don't touch it |
 | --- | --- | --- |
 | Tile window (`Super+Arrows`) | Cinnamon default | Lines up with the layout's left thumb = `KC_LGUI` (Super). |
-| Switch workspace (`Ctrl+Alt+Arrows`) | Cinnamon default | Same shortcut Ghostty uses for split focus — see [Ghostty](#ghostty). |
 | Show desktop (`Super+D`) | Cinnamon default | Thumb + D home row — natural. |
 | Screenshots | Cinnamon default | `Print` / `Shift+Print` / `Alt+Print` already match what M4 sends. |
-
-The script is idempotent and safe to re-run.
-
-```nu
-nu scripts/cinnamon-shortcuts.nu
-```
 
 ---
 

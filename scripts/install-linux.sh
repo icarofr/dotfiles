@@ -246,6 +246,67 @@ link_path() {
     echo "LINK $lp_dst -> $lp_src_canon"
 }
 
+# prune_stale_links
+# Remove dangling symlinks under DST_ROOT that point inside REPO_ROOT (for
+# example a leftover ~/.config/starship/starship.toml after that config was
+# pruned from the repo), then rmdir the now-empty top-level config directory.
+prune_stale_links() {
+    if [ ! -d "$DST_ROOT" ] || [ -L "$DST_ROOT" ]; then
+        return 0
+    fi
+
+    psl_list=$(mktemp "${TMPDIR:-/tmp}/install-linux-prune.XXXXXX")
+    find "$DST_ROOT" -type l -print > "$psl_list" 2>/dev/null || true
+
+    while IFS= read -r psl_link; do
+        [ -n "$psl_link" ] || continue
+        [ -L "$psl_link" ] || continue
+        [ ! -e "$psl_link" ] || continue
+
+        psl_target=$(readlink -- "$psl_link" 2>/dev/null || true)
+        [ -n "$psl_target" ] || continue
+        case "$psl_target" in
+            /*) ;;
+            *) psl_target=$(dirname -- "$psl_link")/$psl_target ;;
+        esac
+        psl_canon=$(readlink -m -- "$psl_target" 2>/dev/null || true)
+        [ -n "$psl_canon" ] || continue
+
+        if ! is_inside_repo "$psl_canon"; then
+            continue
+        fi
+
+        if [ "$DRY_RUN" -eq 1 ]; then
+            echo "WOULD PRUNE stale symlink: $psl_link -> $psl_canon"
+            continue
+        fi
+
+        assert_safe_dst "$psl_link"
+        rm -f -- "$psl_link"
+        echo "PRUNE stale symlink $psl_link -> $psl_canon"
+
+        psl_parent=$(dirname -- "$psl_link")
+        case "$psl_parent" in
+            "$DST_ROOT"/*)
+                psl_rel=${psl_parent#"$DST_ROOT"/}
+                case "$psl_rel" in
+                    */*) ;;
+                    *)
+                        if [ -d "$psl_parent" ] && [ ! -L "$psl_parent" ]; then
+                            rmdir -- "$psl_parent" 2>/dev/null || true
+                        fi
+                        ;;
+                esac
+                ;;
+        esac
+    done < "$psl_list"
+
+    rm -f -- "$psl_list"
+}
+
+# Drop managed symlinks whose repo source no longer exists.
+prune_stale_links
+
 # Core configs
 link_path "$CONFIG_ROOT/fastfetch/config.jsonc" "$DST_ROOT/fastfetch/config.jsonc"
 link_path "$CONFIG_ROOT/fish/config.fish" "$DST_ROOT/fish/config.fish"
@@ -263,9 +324,6 @@ done
 # Helix
 link_path "$CONFIG_ROOT/helix/config.toml" "$DST_ROOT/helix/config.toml"
 link_path "$CONFIG_ROOT/helix/languages.toml" "$DST_ROOT/helix/languages.toml"
-
-# Starship
-link_path "$CONFIG_ROOT/starship/starship.toml" "$DST_ROOT/starship/starship.toml"
 
 # Zellij
 link_path "$CONFIG_ROOT/zellij/config.kdl" "$DST_ROOT/zellij/config.kdl"

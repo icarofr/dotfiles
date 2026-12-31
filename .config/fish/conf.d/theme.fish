@@ -1,7 +1,7 @@
 # Catppuccin Macchiato syntax/highlighting colours for fish.
 #
 # Sourced from dotfiles so every host shares one palette. Keys use truecolor
-# hex (fish's set_color understands them) so the shell matches ghostty exactly;
+# hex (fish's set_color understands them) so the shell matches the terminal palette;
 # the pager keeps ANSI names because they read well on the darkened background.
 #
 # Macchiato rather than Mocha: its base hue (232) is the wallpaper's hue, where
