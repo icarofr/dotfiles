@@ -44,21 +44,50 @@ def main [] {
       source ../.config/nushell/env.nu
       source ../.config/nushell/config.nu
     })
+    (run-check "linux installer scripts" "sh -n ok" {
+      if not (command-exists "sh") {
+        error make { msg: "sh not found" }
+      }
+
+      for script in ["scripts/install-linux.sh" "scripts/verify-linux.sh"] {
+        if not ($script | path exists) {
+          error make { msg: $"missing ($script)" }
+        }
+
+        let check = (^sh -n $script | complete)
+        if $check.exit_code != 0 {
+          let detail = if ($check.stderr | str trim | is-not-empty) {
+            $check.stderr | str trim
+          } else {
+            $"sh -n ($script) failed"
+          }
+          error make { msg: $detail }
+        }
+      }
+    })
   ]
 
   if (command-exists "fish") {
-    let fish_check = (^fish --no-execute .config/fish/config.fish | complete)
+    let fish_files = (glob ".config/fish/**/*.fish" | sort)
+    mut failures = []
 
-    if $fish_check.exit_code == 0 {
-      $results ++= [{ label: "fish config", ok: true, detail: "syntax ok" }]
-    } else {
-      let detail = if ($fish_check.stderr | str trim | is-not-empty) {
-        $fish_check.stderr | str trim
-      } else {
-        "fish syntax check failed"
+    for file in $fish_files {
+      let fish_check = (^fish --no-execute $file | complete)
+
+      if $fish_check.exit_code != 0 {
+        let detail = if ($fish_check.stderr | str trim | is-not-empty) {
+          $fish_check.stderr | str trim
+        } else {
+          "fish syntax check failed"
+        }
+        $failures ++= [ $"($file): ($detail)" ]
       }
+    }
 
-      $results ++= [{ label: "fish config", ok: false, detail: $detail }]
+    if ($failures | is-empty) {
+      $results ++= [{ label: "fish config", ok: true, detail: $"syntax ok ($fish_files | length) files" }]
+    } else {
+      $results ++= [{ label: "fish config", ok: false, detail: ($failures | str join "; ") }]
     }
   } else {
     $results ++= [{ label: "fish config", ok: true, detail: "skipped (fish not installed)" }]

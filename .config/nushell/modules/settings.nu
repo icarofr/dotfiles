@@ -116,7 +116,7 @@ def "nu-keybind commandline-copy" []: nothing -> nothing {
     "```"
   ]
   | str join (char nl)
-  | clip copy --ansi
+  | clip copy
 }
 
 $env.config.keybindings ++= [

@@ -1,7 +1,7 @@
 #!/usr/bin/env nu
 
-def main [] {
-  ^nu (path self . | path join "scripts" "check.nu")
-}
+const REPO_ROOT = path self .
 
-main
+def main [] {
+  ^nu ($REPO_ROOT | path join "scripts" "check.nu")
+}
