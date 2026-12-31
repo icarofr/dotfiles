@@ -12,8 +12,19 @@ end
 # --- Docker / Podman socket ----------------------------------------------
 # Linux uses the per-user systemd runtime dir; macOS has no such path, so
 # leave it unset there rather than exporting a path that can't exist.
+# Prefer rootless Podman when it is available (podman binary or socket);
+# otherwise only point Docker at a socket that actually exists.
 if test (uname) = Linux
-    set -gx DOCKER_HOST unix:///run/user/(id -u)/docker.sock
+    set -l podman_sock "/run/user/"(id -u)"/podman/podman.sock"
+    if command -sq podman; or test -S $podman_sock
+        set -gx CONTAINER_HOST "unix://$podman_sock"
+        set -gx DOCKER_HOST "unix://$podman_sock"
+        if status is-interactive; and not command -sq docker
+            alias docker podman
+        end
+    else if test -S "/run/user/"(id -u)"/docker.sock"
+        set -gx DOCKER_HOST unix:///run/user/(id -u)/docker.sock
+    end
 end
 
 # --- Homebrew -------------------------------------------------------------
@@ -58,4 +69,10 @@ if status is-interactive
         alias fetch fastfetch
         alias neofetch fastfetch
     end
+end
+
+# --- host-local overrides ------------------------------------------------
+# Optional, untracked per-host file. Ignored when absent.
+if test -f "$HOME/.config/fish/local.fish"
+    source "$HOME/.config/fish/local.fish"
 end

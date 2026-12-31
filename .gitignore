@@ -8,3 +8,6 @@ Thumbs.db
 *.bak
 *.bak.*
 miryoku-silakka54-layout/
+
+# Host-local fish overrides (untracked by design).
+.config/fish/local.fish

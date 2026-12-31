@@ -1,5 +1,6 @@
-// Catppuccin Macchiato fastfetch config - shared by ~/projects/dotfiles on
-// petit-bain (macOS), la-machine (Ubuntu) and le-klub (Debian).
+// Catppuccin Macchiato fastfetch config - shared by the Linux fleet:
+// la-machine, backstage-btm, supersonic-records and le-klub. Optional macOS
+// reference: petit-bain.
 //
 // Colour roles follow the Catppuccin style guide:
 //   frame    surface2  structural, recedes
